@@ -87,6 +87,22 @@ ifeq ($(EXTERNAL),$(IMAGE_TAG))
  REGISTRY=quay.io/triliodata
 endif
 
+ifneq (,$(filter release-%,$(PULL_BASE_REF)))
+ifneq ($(ISRC),$(IMAGE_TAG))
+ifneq ($(EXTERNAL),$(IMAGE_TAG))
+NOT_RELEASE_BUILD = true
+endif
+endif
+ifeq ($(NOT_RELEASE_BUILD),true)
+$(info Not a release build, sleeping for 30 seconds)
+$(shell sleep 60)
+%: ; @:
+.DEFAULT_GOAL := noop
+noop: ; @:
+$(MAKEFILE_LIST): ;
+endif
+endif
+
 IMAGE := $(REGISTRY)/$(IMAGE_NAME):$(IMAGE_TAG)
 
 
