@@ -94,17 +94,18 @@ NOT_RELEASE_BUILD = true
 endif
 endif
 ifeq ($(NOT_RELEASE_BUILD),true)
-$(info Not a release build, sleeping for 30 seconds)
+$(info Not a release build, sleeping for 60 seconds)
 $(shell sleep 60)
-%: ; @:
 .DEFAULT_GOAL := noop
-noop: ; @:
-$(MAKEFILE_LIST): ;
+.PHONY: noop $(MAKECMDGOALS)
+noop $(MAKECMDGOALS):
+	@exit 0
 endif
 endif
 
 IMAGE := $(REGISTRY)/$(IMAGE_NAME):$(IMAGE_TAG)
 
+ifneq ($(NOT_RELEASE_BUILD),true)
 
 build-image: ## Build a linux/amd64 rag-content image tagged $(IMAGE).
 	podman build --platform=linux/amd64 -t $(IMAGE) .
@@ -128,6 +129,7 @@ registry-login: ## Log in to the registry selected by $(REGISTRY).
 
 build-docker-image: registry-login
 	docker buildx build --push --platform=linux/amd64 -t $(IMAGE) -f Containerfile .
+endif
 
 help: ## Show this help screen
 	@echo 'Usage: make <OPTIONS> ... <TARGETS>'
